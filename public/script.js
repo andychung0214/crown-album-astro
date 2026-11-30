@@ -61,6 +61,7 @@ const state = {
   },
   currentAlbumId: null,
   currentPhotoIndex: 0,
+  isLightboxOriginalSize: false,
 };
 
 const elements = {
@@ -505,6 +506,7 @@ function bindEvents() {
   elements.lightboxClose.addEventListener("click", closeLightbox);
   elements.lightboxPrev.addEventListener("click", showPrevPhoto);
   elements.lightboxNext.addEventListener("click", showNextPhoto);
+  elements.lightboxImage.addEventListener("click", toggleLightboxOriginalSize);
 
   window.addEventListener("keydown", handleKeydown);
   window.addEventListener("scroll", updateHeaderOnScroll);
@@ -809,6 +811,8 @@ function openLightbox(photoIndex) {
 function closeLightbox(force = false) {
   if (elements.lightbox.classList.contains("hidden") && !force) return;
 
+  resetLightboxImageSize();
+
   if (elements.lightboxVideo) {
     elements.lightboxVideo.pause();
     elements.lightboxVideo.removeAttribute("src");
@@ -879,6 +883,8 @@ function renderLightboxPhoto() {
 
 function renderLightboxMedia(photo) {
   if (photo.mediaType === "video") {
+    resetLightboxImageSize();
+
     if (!elements.lightboxVideo) {
       const video = document.createElement("video");
       video.className = "lightbox-video";
@@ -903,6 +909,8 @@ function renderLightboxMedia(photo) {
   }
 
   if (photo.mediaType === "pdf") {
+    resetLightboxImageSize();
+
     if (!elements.lightboxPdf) {
       const iframe = document.createElement("iframe");
       iframe.className = "lightbox-pdf";
@@ -936,9 +944,24 @@ function renderLightboxMedia(photo) {
     elements.lightboxPdf.removeAttribute("src");
   }
 
+  resetLightboxImageSize();
   elements.lightboxImage.classList.remove("hidden");
   elements.lightboxImage.src = photo.image;
   elements.lightboxImage.alt = photo.title;
+  elements.lightboxImage.title = "點擊可切換原尺寸顯示";
+}
+
+function toggleLightboxOriginalSize() {
+  if (elements.lightboxImage.classList.contains("hidden")) return;
+  if (!elements.lightboxImage.getAttribute("src")) return;
+
+  state.isLightboxOriginalSize = !state.isLightboxOriginalSize;
+  elements.lightboxImageWrap.classList.toggle("is-original-size", state.isLightboxOriginalSize);
+}
+
+function resetLightboxImageSize() {
+  state.isLightboxOriginalSize = false;
+  elements.lightboxImageWrap.classList.remove("is-original-size");
 }
 
 function getCurrentAlbum() {
