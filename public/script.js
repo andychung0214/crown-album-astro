@@ -62,6 +62,15 @@ const state = {
   currentAlbumId: null,
   currentPhotoIndex: 0,
   isLightboxOriginalSize: false,
+  skipNextImageToggle: false,
+  lightboxDrag: {
+    active: false,
+    moved: false,
+    startX: 0,
+    startY: 0,
+    scrollLeft: 0,
+    scrollTop: 0,
+  },
 };
 
 const elements = {
@@ -104,6 +113,7 @@ const elements = {
   lightboxNext: document.getElementById("lightboxNext"),
   lightboxImageWrap: document.querySelector(".lightbox-image-wrap"),
   lightboxImage: document.getElementById("lightboxImage"),
+  lightboxHint: document.getElementById("lightboxHint"),
   lightboxVideo: null,
   lightboxPdf: null,
   lightboxTitle: document.getElementById("lightboxTitle"),
@@ -507,6 +517,11 @@ function bindEvents() {
   elements.lightboxPrev.addEventListener("click", showPrevPhoto);
   elements.lightboxNext.addEventListener("click", showNextPhoto);
   elements.lightboxImage.addEventListener("click", toggleLightboxOriginalSize);
+  elements.lightboxImageWrap.addEventListener("pointerdown", handleLightboxPointerDown);
+
+  window.addEventListener("pointermove", handleLightboxPointerMove);
+  window.addEventListener("pointerup", handleLightboxPointerUp);
+  window.addEventListener("pointercancel", handleLightboxPointerUp);
 
   window.addEventListener("keydown", handleKeydown);
   window.addEventListener("scroll", updateHeaderOnScroll);
@@ -884,6 +899,7 @@ function renderLightboxPhoto() {
 function renderLightboxMedia(photo) {
   if (photo.mediaType === "video") {
     resetLightboxImageSize();
+    elements.lightboxHint.classList.add("hidden");
 
     if (!elements.lightboxVideo) {
       const video = document.createElement("video");
@@ -910,6 +926,7 @@ function renderLightboxMedia(photo) {
 
   if (photo.mediaType === "pdf") {
     resetLightboxImageSize();
+    elements.lightboxHint.classList.add("hidden");
 
     if (!elements.lightboxPdf) {
       const iframe = document.createElement("iframe");
@@ -949,19 +966,80 @@ function renderLightboxMedia(photo) {
   elements.lightboxImage.src = photo.image;
   elements.lightboxImage.alt = photo.title;
   elements.lightboxImage.title = "點擊可切換原尺寸顯示";
+  elements.lightboxHint.classList.remove("hidden");
+  updateLightboxHint();
 }
 
 function toggleLightboxOriginalSize() {
   if (elements.lightboxImage.classList.contains("hidden")) return;
   if (!elements.lightboxImage.getAttribute("src")) return;
+  if (state.skipNextImageToggle) {
+    state.skipNextImageToggle = false;
+    return;
+  }
 
   state.isLightboxOriginalSize = !state.isLightboxOriginalSize;
   elements.lightboxImageWrap.classList.toggle("is-original-size", state.isLightboxOriginalSize);
+  elements.lightbox.classList.toggle("is-image-focus", state.isLightboxOriginalSize);
+  updateLightboxHint();
 }
 
 function resetLightboxImageSize() {
   state.isLightboxOriginalSize = false;
+  state.skipNextImageToggle = false;
+  state.lightboxDrag.active = false;
+  state.lightboxDrag.moved = false;
   elements.lightboxImageWrap.classList.remove("is-original-size");
+  elements.lightboxImageWrap.classList.remove("is-dragging");
+  elements.lightbox.classList.remove("is-image-focus");
+  elements.lightboxImageWrap.scrollLeft = 0;
+  elements.lightboxImageWrap.scrollTop = 0;
+}
+
+function updateLightboxHint() {
+  if (elements.lightboxHint.classList.contains("hidden")) return;
+
+  elements.lightboxHint.textContent = state.isLightboxOriginalSize
+    ? "拖曳可移動畫面，再點一次返回"
+    : "點擊切換原尺寸";
+}
+
+function handleLightboxPointerDown(event) {
+  if (!state.isLightboxOriginalSize) return;
+  if (elements.lightboxImage.classList.contains("hidden")) return;
+
+  state.lightboxDrag.active = true;
+  state.lightboxDrag.moved = false;
+  state.lightboxDrag.startX = event.clientX;
+  state.lightboxDrag.startY = event.clientY;
+  state.lightboxDrag.scrollLeft = elements.lightboxImageWrap.scrollLeft;
+  state.lightboxDrag.scrollTop = elements.lightboxImageWrap.scrollTop;
+  elements.lightboxImageWrap.classList.add("is-dragging");
+}
+
+function handleLightboxPointerMove(event) {
+  if (!state.lightboxDrag.active) return;
+
+  const deltaX = event.clientX - state.lightboxDrag.startX;
+  const deltaY = event.clientY - state.lightboxDrag.startY;
+
+  if (Math.abs(deltaX) > 3 || Math.abs(deltaY) > 3) {
+    state.lightboxDrag.moved = true;
+  }
+
+  elements.lightboxImageWrap.scrollLeft = state.lightboxDrag.scrollLeft - deltaX;
+  elements.lightboxImageWrap.scrollTop = state.lightboxDrag.scrollTop - deltaY;
+}
+
+function handleLightboxPointerUp() {
+  if (!state.lightboxDrag.active) return;
+
+  state.lightboxDrag.active = false;
+  elements.lightboxImageWrap.classList.remove("is-dragging");
+
+  if (state.lightboxDrag.moved) {
+    state.skipNextImageToggle = true;
+  }
 }
 
 function getCurrentAlbum() {
