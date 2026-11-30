@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>森影歲月｜個人歷年網路相簿</title>
+  <meta
+    name="description"
+    content="森林綠主題的個人歷年網路相簿網站，支援相簿篩選、排序、分頁、照片燈箱、點閱率與 RWD 響應式設計。"
+  />
+  <link rel="preconnect" href="https://images.unsplash.com" />
+  <link rel="preconnect" href="https://picsum.photos" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="page-shell">
+    <header class="site-header" id="siteHeader">
+      <div class="container header-inner">
+        <a href="#" class="brand" id="brandHomeLink" aria-label="回到首頁">
+          <span class="brand-mark">森</span>
+          <span class="brand-text">
+            <strong>森影歲月</strong>
+            <small>Personal Memory Albums</small>
+          </span>
+        </a>
+
+        <nav class="header-nav" aria-label="主要導覽">
+          <a href="#heroSection">首頁</a>
+          <a href="#albumSection">相簿</a>
+          <a href="#footerInfo">關於</a>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <section id="homeView" class="view view-active" aria-label="首頁與相簿列表">
+        <section class="hero-section" id="heroSection">
+          <div class="hero-backdrop"></div>
+
+          <div class="container hero-grid">
+            <div class="hero-copy reveal-up">
+              <p class="eyebrow">Forest Green Memory Archive</p>
+              <h1>收藏每一年的風景，<br />把回憶安靜地放進光影裡。</h1>
+              <p class="hero-description">
+                這是一個屬於個人歷年生活與旅行紀錄的網路相簿。從日常、家庭、節日到遠行風景，
+                讓每段時光都以更溫柔、清楚且有質感的方式被保存。
+              </p>
+
+              <div class="hero-actions">
+                <a href="#albumSection" class="btn btn-primary">開始瀏覽相簿</a>
+                <button class="btn btn-secondary" id="scrollFilterBtn" type="button">快速篩選</button>
+              </div>
+
+              <div class="hero-stats">
+                <article class="stat-card">
+                  <span class="stat-label">相簿總數</span>
+                  <strong class="stat-value" id="statAlbumCount">0</strong>
+                </article>
+                <article class="stat-card">
+                  <span class="stat-label">照片總數</span>
+                  <strong class="stat-value" id="statPhotoCount">0</strong>
+                </article>
+                <article class="stat-card">
+                  <span class="stat-label">年份跨度</span>
+                  <strong class="stat-value" id="statYearRange">-</strong>
+                </article>
+              </div>
+            </div>
+
+            <div class="hero-panel reveal-up delay-1">
+              <div class="hero-panel-card">
+                <div class="hero-panel-top">
+                  <span class="panel-pill">本月精選</span>
+                  <span class="panel-muted">靜看四季流轉</span>
+                </div>
+
+                <div class="hero-collage">
+                  <figure class="hero-shot hero-shot-lg">
+                    <img
+                      src="https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1200&q=80"
+                      alt="自然風景"
+                      loading="lazy"
+                    />
+                  </figure>
+                  <figure class="hero-shot">
+                    <img
+                      src="https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=900&q=80"
+                      alt="日常街景"
+                      loading="lazy"
+                    />
+                  </figure>
+                  <figure class="hero-shot">
+                    <img
+                      src="https://images.unsplash.com/photo-1517457373958-b7bdd4587205?auto=format&fit=crop&w=900&q=80"
+                      alt="旅行片刻"
+                      loading="lazy"
+                    />
+                  </figure>
+                </div>
+
+                <div class="hero-panel-bottom">
+                  <p>
+                    以森林綠為基調，保留乾淨留白與柔和層次，呈現像作品集一樣耐看的個人相簿網站。
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="filter-section" id="albumSection">
+          <div class="container">
+            <div class="section-heading reveal-up">
+              <p class="eyebrow">Album Explorer</p>
+              <h2>歷年相簿總覽</h2>
+              <p class="section-text">
+                可依年份、分類與關鍵字快速整理記憶，找到想重溫的那一段時光。
+              </p>
+            </div>
+
+            <div class="filter-toolbar reveal-up delay-1">
+              <div class="filter-group filter-search">
+                <label for="searchInput">搜尋相簿</label>
+                <div class="input-wrap">
+                  <span class="input-icon" aria-hidden="true">⌕</span>
+                  <input
+                    type="text"
+                    id="searchInput"
+                    placeholder="搜尋相簿名稱或描述..."
+                    autocomplete="off"
+                  />
+                </div>
+              </div>
+
+              <div class="filter-group">
+                <label for="categoryFilter">分類</label>
+                <select id="categoryFilter" aria-label="依分類篩選相簿">
+                  <option value="all">全部分類</option>
+                </select>
+              </div>
+
+              <div class="filter-group">
+                <label for="yearFilter">年份</label>
+                <select id="yearFilter" aria-label="依年份篩選相簿">
+                  <option value="all">全部年份</option>
+                </select>
+              </div>
+
+              <div class="filter-group">
+                <label for="sortFilter">排序</label>
+                <select id="sortFilter" aria-label="相簿排序">
+                  <option value="latest">最新優先</option>
+                  <option value="popular">最熱門</option>
+                </select>
+              </div>
+
+              <div class="filter-group">
+                <label for="perPageFilter">每頁顯示</label>
+                <select id="perPageFilter" aria-label="每頁顯示幾筆">
+                  <option value="6">每頁 6 本</option>
+                  <option value="9">每頁 9 本</option>
+                  <option value="12">每頁 12 本</option>
+                </select>
+              </div>
+
+              <div class="filter-group filter-action">
+                <label>&nbsp;</label>
+                <button class="btn btn-ghost" id="resetFiltersBtn" type="button">重設條件</button>
+              </div>
+            </div>
+
+            <div class="result-meta reveal-up delay-2">
+              <div class="result-count">
+                共找到 <strong id="resultCount">0</strong> 本相簿
+              </div>
+              <div class="result-tip">
+                點選相簿卡片即可進入照片牆瀏覽
+              </div>
+            </div>
+
+            <div class="album-grid" id="albumGrid" aria-live="polite"></div>
+
+            <div id="pagination" class="pagination"></div>
+
+            <div class="empty-state hidden" id="emptyState">
+              <div class="empty-icon">✦</div>
+              <h3>目前沒有符合條件的相簿</h3>
+              <p>試著調整年份、分類或搜尋關鍵字，也許會找到你想看的回憶。</p>
+              <button type="button" class="btn btn-primary" id="emptyResetBtn">重新顯示全部相簿</button>
+            </div>
+          </div>
+        </section>
+      </section>
+
+      <section id="albumView" class="view" aria-label="相簿詳細頁">
+        <div class="container">
+          <div class="album-back-row">
+            <button type="button" class="back-link" id="backHomeBtn">
+              <span aria-hidden="true">←</span>
+              <span>返回相簿總覽</span>
+            </button>
+          </div>
+
+          <section class="album-hero reveal-up">
+            <div class="album-hero-cover">
+              <img id="albumCoverImage" src="" alt="" />
+            </div>
+
+            <div class="album-hero-info">
+              <div class="album-meta-top">
+                <span class="pill" id="albumYearPill">2025</span>
+                <span class="pill pill-soft" id="albumCategoryPill">旅行</span>
+              </div>
+
+              <h2 id="albumTitle">相簿名稱</h2>
+              <p id="albumDescription">
+                相簿描述會顯示在這裡，介紹這本相簿的主題、拍攝時節與回憶氛圍。
+              </p>
+
+              <div class="album-stat-grid">
+                <article class="detail-stat">
+                  <span>照片總數</span>
+                  <strong id="albumPhotoCount">0</strong>
+                </article>
+                <article class="detail-stat">
+                  <span>相簿點閱率</span>
+                  <strong id="albumViewCount">0</strong>
+                </article>
+                <article class="detail-stat">
+                  <span>相簿年份</span>
+                  <strong id="albumYearText">-</strong>
+                </article>
+              </div>
+            </div>
+          </section>
+
+          <section class="photo-section">
+            <div class="section-heading reveal-up">
+              <p class="eyebrow">Photo Wall</p>
+              <h3>照片牆</h3>
+              <p class="section-text">
+                點擊任一張照片，即可用燈箱方式檢視更完整的內容與細節。
+              </p>
+            </div>
+
+            <div class="photo-grid" id="photoGrid" aria-live="polite"></div>
+          </section>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer" id="footerInfo">
+      <div class="container footer-grid">
+        <div>
+          <h3>森影歲月</h3>
+          <p>
+            以森林綠為主題的個人歷年相簿展示網站，保留每一段值得回望的日常與旅程。
+          </p>
+        </div>
+        <div>
+          <h4>網站特色</h4>
+          <ul>
+            <li>相簿分類、年份、排序與分頁</li>
+            <li>照片燈箱與鍵盤操作</li>
+            <li>相簿 / 照片點閱率儲存</li>
+            <li>桌機 / 平板 / 手機 RWD</li>
+          </ul>
+        </div>
+        <div>
+          <h4>操作提示</h4>
+          <ul>
+            <li>在首頁可直接搜尋相簿名稱</li>
+            <li>點擊相簿進入詳細頁</li>
+            <li>燈箱支援 ESC 與左右鍵</li>
+          </ul>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <div class="lightbox hidden" id="lightbox" aria-hidden="true" role="dialog" aria-modal="true">
+    <div class="lightbox-overlay" id="lightboxOverlay"></div>
+
+    <div class="lightbox-dialog" role="document">
+      <button type="button" class="lightbox-close" id="lightboxClose" aria-label="關閉燈箱">
+        ✕
+      </button>
+
+      <button type="button" class="lightbox-nav lightbox-prev" id="lightboxPrev" aria-label="上一張">
+        ‹
+      </button>
+
+      <div class="lightbox-content">
+        <div class="lightbox-image-wrap">
+          <img id="lightboxImage" src="" alt="" />
+        </div>
+
+        <aside class="lightbox-info">
+          <div class="lightbox-head">
+            <p class="eyebrow">Photo Detail</p>
+            <h3 id="lightboxTitle">照片標題</h3>
+          </div>
+
+          <p class="lightbox-description" id="lightboxDescription"></p>
+
+          <dl class="lightbox-meta">
+            <div>
+              <dt>拍攝日期</dt>
+              <dd id="lightboxDate">-</dd>
+            </div>
+            <div>
+              <dt>點閱率</dt>
+              <dd id="lightboxViews">0</dd>
+            </div>
+            <div>
+              <dt>相簿名稱</dt>
+              <dd id="lightboxAlbumName">-</dd>
+            </div>
+          </dl>
+
+          <div class="tag-group">
+            <h4>照片標籤</h4>
+            <div class="tag-list" id="lightboxTags"></div>
+          </div>
+        </aside>
+      </div>
+
+      <button type="button" class="lightbox-nav lightbox-next" id="lightboxNext" aria-label="下一張">
+        ›
+      </button>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
